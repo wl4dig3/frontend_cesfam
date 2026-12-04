@@ -210,13 +210,21 @@ body {
 }
 
 /* Separación horizontal de 0.35rem entre botones del formulario */
+/* Botones del formulario alineados al 100% del ancho de los inputs */
 .form-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   margin-top: 1.6rem;
-  justify-content: flex-end;
+  width: 100%;
 }
+
+.form-actions .btn {
+  flex: 1;
+  width: 100%;
+  justify-content: center;
+}
+
 
 /* Botones */
 .btn {
@@ -306,12 +314,47 @@ body {
   font-weight: 600;
   padding: 0.9rem 1rem;
   border-bottom: 2px solid #e2e8f0;
+  white-space: nowrap;
 }
 
 .responsive-table td {
   padding: 0.9rem 1rem;
   border-bottom: 1px solid #e2e8f0;
   vertical-align: middle;
+}
+
+/* 1. Columna RUT: ancho mínimo suficiente y sin saltos de línea */
+.responsive-table th:first-child,
+.responsive-table td:first-child {
+  width: 135px;
+  min-width: 135px;
+  white-space: nowrap;
+}
+
+.badge-rut {
+  display: inline-block;
+  white-space: nowrap;
+  background-color: var(--primary-soft);
+  color: #0369a1;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+/* 2. Columna Acciones: empujada hacia el borde derecho */
+.responsive-table th:last-child,
+.responsive-table td:last-child {
+  text-align: right;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.table-actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
 }
 
 .responsive-table tbody tr {
@@ -321,6 +364,7 @@ body {
 .responsive-table tbody tr:hover {
   background-color: #f0f9ff;
 }
+
 
 /* Separación horizontal de 0.35rem entre botones de la tabla */
 .table-actions {
@@ -332,11 +376,11 @@ body {
 .badge-rut {
   background-color: var(--primary-soft);
   color: #0369a1;
-  padding: 0.28rem 0.65rem;
+  padding: 0.28rem 0.25rem;
   border-radius: 6px;
   font-weight: 600;
   font-family: monospace;
-  font-size: 0.85rem;
+  font-size: 0.80rem;
 }
 
 .empty-state {
