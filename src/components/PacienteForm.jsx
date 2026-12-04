@@ -9,12 +9,31 @@ const estadoInicial = {
   telefono: ''
 };
 
+// Validación Módulo 11 en cliente para respuesta inmediata
+function esRutValido(rut) {
+  if (!/^\d{7,8}-[0-9kK]$/.test(rut)) return false;
+  const [numStr, dv] = rut.toUpperCase().split('-');
+  let num = parseInt(numStr, 10);
+  let m = 0, s = 1;
+  for (; num; num = Math.floor(num / 10)) {
+    s = (s + (num % 10) * (9 - (m++ % 6))) % 11;
+  }
+  const dvEsperado = s ? String(s + 47) : 'K';
+  const dvChar = s ? String.fromCharCode(s + 47) : 'K';
+  return dv === dvChar;
+}
+
 export default function PacienteForm({ onGuardar, pacienteEditando, onCancelarEdicion }) {
   const [formData, setFormData] = useState(estadoInicial);
+  const [errorLocal, setErrorLocal] = useState('');
 
   useEffect(() => {
+    setErrorLocal('');
     if (pacienteEditando) {
-      setFormData(pacienteEditando);
+      setFormData({
+        ...pacienteEditando,
+        telefono: pacienteEditando.telefono || ''
+      });
     } else {
       setFormData(estadoInicial);
     }
@@ -25,15 +44,35 @@ export default function PacienteForm({ onGuardar, pacienteEditando, onCancelarEd
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onGuardar(formData);
-    setFormData(estadoInicial);
+    setErrorLocal('');
+
+    const rutLimpio = formData.rut.trim().toUpperCase();
+    if (!pacienteEditando && !esRutValido(rutLimpio)) {
+      setErrorLocal('El RUT ingresado no es válido (ej: 12345678-9).');
+      return;
+    }
+
+    if (formData.telefono.trim() && !/^(\+?56)?9\d{8}$/.test(formData.telefono.trim())) {
+      setErrorLocal('El teléfono debe tener formato chileno válido (ej: +56912345678).');
+      return;
+    }
+
+    const exito = await onGuardar({ ...formData, rut: rutLimpio });
+    if (exito) {
+      setFormData(estadoInicial);
+    }
   };
 
   return (
     <div className="card">
       <h2>{pacienteEditando ? 'Editar Ficha de Paciente' : 'Registrar Nuevo Paciente'}</h2>
+      {errorLocal && (
+        <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          {errorLocal}
+        </div>
+      )}
       <form onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="form-group">

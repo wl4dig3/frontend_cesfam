@@ -1,44 +1,64 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PacienteForm from './components/PacienteForm';
 import PacienteList from './components/PacienteList';
+import {
+  obtenerPacientes,
+  crearPaciente,
+  actualizarPaciente,
+  eliminarPaciente
+} from './services/pacienteService';
 import './App.css';
 
 export default function App() {
-  // Datos iniciales simulando el registro de prueba de tu PostgreSQL
-  const [pacientes, setPacientes] = useState([
-    {
-      id: 1,
-      rut: '12345678-9',
-      nombre: 'Juan',
-      apellido: 'Pérez',
-      apellido_materno: 'Soto',
-      direccion: 'Av. Gran Avenida 8500, La Cisterna',
-      telefono: '+56912345678'
-    }
-  ]);
-
+  const [pacientes, setPacientes] = useState([]);
   const [pacienteEditando, setPacienteEditando] = useState(null);
+  const [mensajeSistema, setMensajeSistema] = useState({ texto: '', tipo: '' });
 
-  const guardarPaciente = (pacienteData) => {
-    if (pacienteEditando) {
-      setPacientes(
-        pacientes.map((p) => (p.id === pacienteEditando.id ? { ...pacienteData, id: p.id } : p))
-      );
-      setPacienteEditando(null);
-    } else {
-      const existeRut = pacientes.some((p) => p.rut === pacienteData.rut);
-      if (existeRut) {
-        alert('Error: Ya existe un paciente registrado con ese RUT.');
-        return;
-      }
-      const nuevoPaciente = { ...pacienteData, id: Date.now() };
-      setPacientes([...pacientes, nuevoPaciente]);
+  const cargarPacientes = async () => {
+    try {
+      const datos = await obtenerPacientes();
+      setPacientes(datos);
+    } catch (error) {
+      mostrarNotificacion(error.message, 'error');
     }
   };
 
-  const eliminarPaciente = (id) => {
-    if (window.confirm('¿Estás seguro de eliminar este paciente?')) {
-      setPacientes(pacientes.filter((p) => p.id !== id));
+  useEffect(() => {
+    cargarPacientes();
+  }, []);
+
+  const mostrarNotificacion = (texto, tipo) => {
+    setMensajeSistema({ texto, tipo });
+    setTimeout(() => setMensajeSistema({ texto: '', tipo: '' }), 4000);
+  };
+
+  const guardarPaciente = async (pacienteData) => {
+    try {
+      if (pacienteEditando) {
+        await actualizarPaciente(pacienteEditando.id, pacienteData);
+        mostrarNotificacion('Paciente actualizado correctamente.', 'exito');
+        setPacienteEditando(null);
+      } else {
+        await crearPaciente(pacienteData);
+        mostrarNotificacion('Paciente registrado en PostgreSQL.', 'exito');
+      }
+      await cargarPacientes();
+      return true;
+    } catch (error) {
+      mostrarNotificacion(error.message, 'error');
+      return false;
+    }
+  };
+
+  const handleEliminar = async (id) => {
+    if (window.confirm('¿Estás seguro de eliminar este paciente permanentemente?')) {
+      try {
+        await eliminarPaciente(id);
+        mostrarNotificacion('Paciente eliminado.', 'exito');
+        await cargarPacientes();
+      } catch (error) {
+        mostrarNotificacion(error.message, 'error');
+      }
     }
   };
 
@@ -49,6 +69,22 @@ export default function App() {
         <p>Sistema de registro y control clínico</p>
       </header>
 
+      {mensajeSistema.texto && (
+        <div
+          style={{
+            padding: '0.85rem 1.2rem',
+            borderRadius: '8px',
+            marginBottom: '1.5rem',
+            fontWeight: 500,
+            backgroundColor: mensajeSistema.tipo === 'error' ? '#fee2e2' : '#dcfce7',
+            color: mensajeSistema.tipo === 'error' ? '#991b1b' : '#166534',
+            border: `1px solid ${mensajeSistema.tipo === 'error' ? '#fecaca' : '#bbf7d0'}`
+          }}
+        >
+          {mensajeSistema.texto}
+        </div>
+      )}
+
       <PacienteForm
         onGuardar={guardarPaciente}
         pacienteEditando={pacienteEditando}
@@ -58,7 +94,7 @@ export default function App() {
       <PacienteList
         pacientes={pacientes}
         onEditar={(paciente) => setPacienteEditando(paciente)}
-        onEliminar={eliminarPaciente}
+        onEliminar={handleEliminar}
       />
     </div>
   );
