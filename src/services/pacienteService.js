@@ -1,4 +1,7 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/pacientes';
+const API_URL = import.meta.env.PROD
+  ? 'https://onrender.com'
+  : 'http://localhost:8080/api/pacientes';
+
 
 async function manejarRespuesta(response) {
   const data = await response.json();
