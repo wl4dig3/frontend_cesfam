@@ -1,4 +1,7 @@
-const API_URL = 'http://localhost:8080/api/pacientes';
+const API_URL = import.meta.env.PROD
+  ? 'https://api-crud-cesfam.onrender.com/api/pacientes'
+  : 'http://localhost:8080/api/pacientes';
+
 
 async function manejarRespuesta(response) {
   const data = await response.json();

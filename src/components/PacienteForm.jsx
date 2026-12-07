@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { UserPlus, UserCheck, Save, X, AlertCircle } from 'lucide-react';
 
 const estadoInicial = {
   rut: '',
@@ -9,7 +10,6 @@ const estadoInicial = {
   telefono: ''
 };
 
-// Validación Módulo 11 en cliente para respuesta inmediata
 function esRutValido(rut) {
   if (!/^\d{7,8}-[0-9kK]$/.test(rut)) return false;
   const [numStr, dv] = rut.toUpperCase().split('-');
@@ -18,7 +18,6 @@ function esRutValido(rut) {
   for (; num; num = Math.floor(num / 10)) {
     s = (s + (num % 10) * (9 - (m++ % 6))) % 11;
   }
-  const dvEsperado = s ? String(s + 47) : 'K';
   const dvChar = s ? String.fromCharCode(s + 47) : 'K';
   return dv === dvChar;
 }
@@ -67,12 +66,25 @@ export default function PacienteForm({ onGuardar, pacienteEditando, onCancelarEd
 
   return (
     <div className="card">
-      <h2>{pacienteEditando ? 'Editar Ficha de Paciente' : 'Registrar Nuevo Paciente'}</h2>
+      <h2 className="card-title">
+        {pacienteEditando ? (
+          <>
+            <UserCheck size={22} color="#0284c7" /> Editar Ficha de Paciente
+          </>
+        ) : (
+          <>
+            <UserPlus size={22} color="#0284c7" /> Registrar Nuevo Paciente
+          </>
+        )}
+      </h2>
+
       {errorLocal && (
-        <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
-          {errorLocal}
+        <div className="alert-banner alert-error">
+          <AlertCircle size={18} />
+          <span>{errorLocal}</span>
         </div>
       )}
+
       <form onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="form-group">
@@ -163,10 +175,11 @@ export default function PacienteForm({ onGuardar, pacienteEditando, onCancelarEd
         <div className="form-actions">
           {pacienteEditando && (
             <button type="button" className="btn btn-secondary" onClick={onCancelarEdicion}>
-              Cancelar
+              <X size={17} /> Cancelar
             </button>
           )}
           <button type="submit" className="btn btn-primary">
+            <Save size={17} />
             {pacienteEditando ? 'Actualizar Paciente' : 'Guardar Paciente'}
           </button>
         </div>
