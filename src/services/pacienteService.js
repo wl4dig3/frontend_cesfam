@@ -1,5 +1,5 @@
 const API_URL = import.meta.env.PROD
-  ? 'https://onrender.com'
+  ? 'https://api-crud-cesfam.onrender.com/api/pacientes'
   : 'http://localhost:8080/api/pacientes';
 
 
